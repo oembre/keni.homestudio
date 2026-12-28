@@ -6,6 +6,11 @@ on:
 permissions:
   contents: write
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -c "import plistlib;print(plistlib.load(open('app/Info.plist','rb'))['CFBundleShortVersionString'])" && ls docs app
   build:
     # GitHub's Macs are sometimes all busy: ask for several kinds, any one of them is enough
     strategy:
