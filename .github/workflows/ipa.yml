@@ -7,17 +7,22 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-latest
+    # GitHub's Macs are sometimes all busy: ask for several kinds, any one of them is enough
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-latest, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.mac }}
     steps:
       - uses: actions/checkout@v4
       - run: bash build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: Keni-Homestudio
+          name: Keni-Homestudio-${{ matrix.mac }}
           path: Keni-Homestudio.ipa
       - name: Put the app on the Releases page
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete iphone --yes --cleanup-tag || true
-          gh release create iphone Keni-Homestudio.ipa --title "Keni Homestudio iPhone" --notes "Keni-Homestudio.ipa" --target "$GITHUB_SHA"
+          gh release view iphone >/dev/null 2>&1 || gh release create iphone --title "Keni Homestudio iPhone" --notes "Töltsd le a Keni-Homestudio.ipa fájlt." --target "$GITHUB_SHA" || true
+          gh release upload iphone Keni-Homestudio.ipa --clobber
