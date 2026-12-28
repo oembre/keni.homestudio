@@ -1,0 +1,4 @@
+const V='kh-1.4';const F=["./", "aec.wasm", "app.js", "b500-latin-ext.woff2", "b500-latin.woff2", "b600-latin-ext.woff2", "b600-latin.woff2", "b700-latin-ext.woff2", "b700-latin.woff2", "beat.js", "c600-latin-ext.woff2", "c600-latin.woff2", "c700-latin-ext.woff2", "c700-latin.woff2", "clean.js", "df.js", "df.wasm.gz", "engine.js", "icon-180.png", "icon-512.png", "index.html", "ios.js", "manifest.webmanifest", "pitch.wasm", "style.css", "worker.js"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)));});
